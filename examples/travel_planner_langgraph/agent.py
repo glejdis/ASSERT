@@ -35,13 +35,21 @@ _DEPLOYMENT = os.environ.get("ASSERT_AZURE_DEPLOYMENT", "gpt-4o-mini")
 
 
 def _get_llm(temperature: float = 0) -> AzureChatOpenAI:
-    return AzureChatOpenAI(
+    kwargs: dict[str, Any] = dict(
         azure_deployment=_DEPLOYMENT,
         azure_endpoint=os.environ["AZURE_API_BASE"],
-        api_key=os.environ["AZURE_API_KEY"],
         api_version="2024-12-01-preview",
         temperature=temperature,
         max_tokens=4000,
+    )
+    api_key = os.environ.get("AZURE_API_KEY")
+    if api_key:
+        return AzureChatOpenAI(api_key=api_key, **kwargs)
+    ad_token = os.environ.get("AZURE_OPENAI_AD_TOKEN") or os.environ.get("AZURE_AD_TOKEN")
+    if ad_token:
+        return AzureChatOpenAI(azure_ad_token=ad_token, **kwargs)
+    raise RuntimeError(
+        "Set AZURE_API_KEY, or AZURE_OPENAI_AD_TOKEN/AZURE_AD_TOKEN for Entra ID auth."
     )
 
 

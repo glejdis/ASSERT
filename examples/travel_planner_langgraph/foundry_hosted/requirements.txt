@@ -1,0 +1,7 @@
+langchain-openai>=0.3
+langgraph>=0.4
+langchain-core>=0.3
+langchain>=0.3
+azure-ai-agentserver-langgraph==1.0.0b15
+azure-identity
+python-dotenv
